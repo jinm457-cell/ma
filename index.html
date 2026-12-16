@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>마피아 온라인</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0708">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;800;900&display=swap">
+<style>
+:root{
+  --bg:#0a0708;--bg2:#130b0e;--card:#1a1013;--card2:#241319;--bd:#3b1b25;
+  --wine:#7a1d33;--wine2:#a3263f;--wine3:#d04864;--glow:rgba(163,38,63,.45);
+  --tx:#f0e6e8;--mu:#a48e95;--bad:#ff6b85;
+  color-scheme:dark;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{margin:0;color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Noto Sans KR",sans-serif;
+  background:var(--bg);background-attachment:fixed;position:relative;overflow-x:hidden;transition:background .8s}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transition:opacity .8s;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(122,29,51,.38),transparent 70%),
+             radial-gradient(ellipse 60% 40% at 50% 110%,rgba(122,29,51,.22),transparent 70%)}
+body[data-ph=night]::before{background:radial-gradient(ellipse 50% 35% at 85% 0%,rgba(140,140,190,.16),transparent 70%),
+             radial-gradient(ellipse 80% 50% at 50% 115%,rgba(122,29,51,.25),transparent 70%)}
+body[data-ph=night]{background:#050304}
+body[data-ph=day]::before{background:radial-gradient(ellipse 90% 55% at 50% -10%,rgba(190,70,90,.30),transparent 70%)}
+body[data-ph=vote]::before{background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(163,38,63,.5),transparent 72%),
+             radial-gradient(ellipse 70% 40% at 50% 110%,rgba(163,38,63,.3),transparent 70%)}
+main{max-width:760px;margin:0 auto;padding:14px}
+h1,h2{font-family:"Noto Serif KR",Georgia,serif;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.hide{display:none!important}.mu{color:var(--mu);font-size:13px}
+
+/* 공통 박스/버튼 */
+.box{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.03)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn,.row button{background:#1f1216;border:1px solid var(--bd);border-radius:10px;padding:9px 14px;transition:.15s}
+.btn:hover:not(:disabled),.row button:hover:not(:disabled){border-color:var(--wine3);background:#2a161c}
+.btn.p{background:linear-gradient(180deg,var(--wine2),var(--wine));border-color:var(--wine3);color:#fff;font-weight:700;letter-spacing:.5px;
+  box-shadow:0 4px 16px var(--glow)}
+.btn.p:hover:not(:disabled){background:linear-gradient(180deg,var(--wine3),var(--wine2))}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+input[type=text]{flex:1;min-width:0;padding:11px 13px;border-radius:10px;border:1px solid var(--bd);background:#0d0709;color:var(--tx);font:inherit;outline:none;transition:.15s}
+input[type=text]:focus{border-color:var(--wine3);box-shadow:0 0 0 3px rgba(163,38,63,.25)}
+input[type=text]:disabled{opacity:.45}
+label{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--mu)}
+input[type=checkbox]{accent-color:var(--wine2);width:16px;height:16px}
+
+/* 홈 */
+#home{text-align:center;padding:34px 18px 22px;margin-top:6vh}
+.logo{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(46px,14vw,78px);letter-spacing:.12em;line-height:1;
+  background:linear-gradient(180deg,#f3d9de 0%,#d04864 45%,#7a1d33 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 22px rgba(163,38,63,.55))}
+.sub{letter-spacing:.7em;color:var(--mu);font-size:12px;margin:10px 0 4px;padding-left:.7em}
+.orn{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--wine2);margin:14px 0 16px}
+.orn::before,.orn::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--wine2))}
+.orn::after{transform:scaleX(-1)}
+#home .row{justify-content:center}
+#home input{text-align:center}
+#err{color:var(--bad);min-height:1.4em;margin-top:10px;font-size:14px}
+
+/* 대기실 */
+#rc{font:900 46px "Noto Serif KR",serif;letter-spacing:12px;padding-left:12px;text-align:center;color:#fff;margin:6px 0 10px;
+  text-shadow:0 0 24px var(--glow)}
+#wl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.chip{display:flex;align-items:center;gap:8px;background:#150c0f;border:1px solid var(--bd);border-radius:999px;padding:6px 12px}
+.chip .av{font-size:20px}
+
+/* 게임 상단 */
+#top{position:sticky;top:0;z-index:5;background:rgba(14,8,10,.92);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:14px;
+  padding:10px 14px 0;margin-bottom:12px;overflow:hidden;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+#top .in{display:flex;align-items:center;justify-content:space-between;padding-bottom:9px}
+#top h2{font-size:19px}
+#t{font-size:26px;font-variant-numeric:tabular-nums;font-weight:800;color:var(--wine3);text-shadow:0 0 14px var(--glow)}
+#bar{height:3px;background:#2a1118;margin:0 -14px}
+#bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--wine),var(--wine3));transition:width 1s linear}
+
+/* 플레이어 카드 */
+#pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:9px;margin-bottom:12px}
+.c{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 4px 9px;background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--bd);border-radius:14px;position:relative;transition:.18s;min-height:116px}
+.c .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#3a1a24,#140a0e);
+  border:2px solid var(--bd);margin-bottom:2px}
+.c b{max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c small{color:var(--mu);font-size:12px}
+.c:not(:disabled){border-color:#5a2433}
+.c:not(:disabled):hover{transform:translateY(-2px);border-color:var(--wine3);box-shadow:0 6px 18px var(--glow)}
+.c.sel{border-color:var(--wine3);box-shadow:0 0 0 2px var(--wine3),0 0 24px var(--glow);background:linear-gradient(180deg,#3a1520,#1d0e13)}
+.c.sel .av{border-color:var(--wine3)}
+.c.me{border-style:dashed}
+.c.dead{opacity:.5;filter:grayscale(.85)}
+.c.dead b{text-decoration:line-through}
+.c:disabled{cursor:default}
+.c em{position:absolute;top:6px;right:7px;font-style:normal;font-weight:800;font-size:12px;background:var(--wine2);color:#fff;border-radius:999px;padding:1px 8px;
+  box-shadow:0 2px 10px var(--glow)}
+
+/* 안내/로그 */
+#info{line-height:1.6}
+#info .role{font-family:"Noto Serif KR",serif;font-size:17px;color:#fff}
+#log{height:230px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--wine) transparent;padding-right:4px}
+.m{padding:4px 8px;margin:3px 0;border-radius:8px;word-break:break-word}
+.m.sys{color:#f0b9c4;background:rgba(122,29,51,.2);border-left:3px solid var(--wine2)}
+.m.priv{color:#fff;background:rgba(163,38,63,.35);border:1px solid var(--wine3);font-weight:600}
+.m.mafia{color:var(--bad)}
+.m.chat b{color:var(--wine3)}
+#cb .row{margin-top:10px}
+#emo button{font-size:19px;padding:5px 10px}
+
+/* 연출: 직업 카드 */
+#ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,2,3,.88);backdrop-filter:blur(6px);animation:fade .4s}
+#rcard{width:min(300px,82vw);aspect-ratio:3/4.3;perspective:1100px;cursor:pointer}
+#rcard .fl{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:flip 1.1s .35s cubic-bezier(.3,.8,.3,1) forwards}
+#rcard .f{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;
+  border:2px solid var(--wine3);box-shadow:0 0 60px var(--glow)}
+#rcard .back{background:repeating-linear-gradient(45deg,#1a0a10 0 10px,#240e16 10px 20px);font:900 54px "Noto Serif KR",serif;color:var(--wine3)}
+#rcard .front{background:linear-gradient(180deg,#2a1119,#0e0709);transform:rotateY(180deg)}
+#rcard .front .ic{font-size:84px;filter:drop-shadow(0 0 20px var(--glow))}
+#rcard .front h2{font-size:32px;margin:10px 0 8px;color:#fff}
+#rcard .front p{color:var(--mu);margin:0;font-size:14px}
+#rcard.mf .front{background:linear-gradient(180deg,#5a1426,#150509)}
+#ovh{margin-top:18px;color:var(--mu);font-size:13px;text-align:center}
+@keyframes flip{to{transform:rotateY(180deg)}}
+@keyframes fade{from{opacity:0}}
+
+/* 연출: 단계 전환 배너 */
+#pb{position:fixed;inset:0;z-index:40;display:grid;place-items:center;pointer-events:none;opacity:0}
+#pb div{font:900 clamp(30px,9vw,54px) "Noto Serif KR",serif;color:#fff;text-shadow:0 0 30px var(--wine3),0 4px 30px #000;letter-spacing:.08em;
+  padding:22px 40px;background:linear-gradient(90deg,transparent,rgba(10,4,6,.85) 25%,rgba(10,4,6,.85) 75%,transparent);text-align:center;width:100%}
+#pb.go{animation:ban 2.1s ease}
+@keyframes ban{0%{opacity:0;transform:scale(1.12)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
+@media(max-width:420px){#rc{font-size:38px;letter-spacing:8px}.c{min-height:108px}}
+</style></head>
+<body><main>
+<section id="home" class="box">
+<div class="logo">MAFIA</div><div class="sub">ONLINE</div>
+<div class="orn">◆</div>
+<p class="mu">이름을 정하고 방을 만들거나,<br>친구가 알려준 방 코드로 입장하세요.</p>
+<div class="row"><input type="text" id="nm" maxlength="8" placeholder="이름 (8자 이내)"></div>
+<div class="row"><button class="btn p" style="flex:1" onclick="create()">방 만들기</button></div>
+<div class="row"><input type="text" id="cd" maxlength="4" inputmode="numeric" placeholder="방 코드 4자리"><button class="btn" onclick="join()">입장</button></div>
+<div id="err"></div>
+</section>
+
+<section id="wait" class="box hide">
+<p class="mu" style="text-align:center;margin:0">방 코드를 친구에게 알려주세요</p><div id="rc"></div>
+<div id="wl"></div>
+<div id="hc"><label><input type="checkbox" id="fast"> 빠른 테스트 (밤 20초, 낮 20초, 투표 10초)</label>
+<div class="row"><button class="btn p" style="flex:1" id="go" onclick="sock.emit('start',$('#fast').checked)">게임 시작</button></div></div>
+<p class="mu" id="wm" style="text-align:center"></p>
+<div class="row"><button class="btn" onclick="leave()">방 나가기</button></div>
+</section>
+
+<section id="game" class="hide">
+<div id="top"><div class="in"><h2 id="ph"></h2><span id="t"></span></div><div id="bar"><i></i></div></div>
+<div id="pl"></div>
+<div class="box"><div id="info"></div></div>
+<div class="box"><div id="log"></div>
+<div id="cb"><div class="row"><input type="text" id="ci" maxlength="80" placeholder="메시지 입력" onkeydown="if(event.key=='Enter')send()"><button class="btn" id="sb" onclick="send()">보내기</button></div>
+<div class="row" id="emo"></div></div></div>
+<div class="row"><button class="btn hide" id="sk" onclick="sock.emit('skip')">다음 단계로 건너뛰기 (방장 테스트용)</button><button class="btn" onclick="leave()">방 나가기</button></div>
+</section>
+</main>
+<div id="pb"><div></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const R={citizen:['시민','🙂','낮에 토론하고 투표로 마피아를 찾습니다.'],mafia:['마피아','🔪','밤에 이모티콘으로만 동료와 소통하며 한 명을 지목해 제거합니다.'],police:['경찰','👮','밤에 한 명을 조사해 마피아인지 확인합니다.'],doctor:['의사','💉','밤에 한 명을 보호합니다. 자신도 선택할 수 있습니다.'],jester:['광대','🤡','투표로 처형되면 단독 승리합니다.'],silencer:['침묵자','🤐','밤에 지목한 사람은 다음 낮에 채팅이 막힙니다. 이모티콘은 쓸 수 있습니다.'],detective:['탐정','🔍','밤에 지목한 사람의 직업을 다음 턴에 알게 됩니다.'],vigilante:['자경단','🔫','게임 중 딱 한 번, 밤에 한 명을 처치할 수 있습니다.']};
+const ACT=['mafia','police','doctor','silencer','detective','vigilante'];
+const AV=['🧑','👩','👨','🧒','👧','👴','👵','🧔','👱','🧑‍🦰'],EM=['😀','😡','😱','🤔','👍','👎','🙏','😭'],ME=['🔪','👉','❌','✅','🤫','🌙'];
+const HINT={mafia:'지목할 대상을 선택하세요. 동료와는 이모티콘으로만 소통할 수 있습니다.',police:'조사할 대상을 선택하세요.',doctor:'보호할 대상을 선택하세요.',silencer:'채팅을 막을 대상을 선택하세요.',detective:'직업을 확인할 대상을 선택하세요. 결과는 다음 턴에 도착합니다.',vigilante:'처치할 대상을 선택하세요. 단 한 번만 사용할 수 있습니다.'};
+const BAN={night:'🌙 밤이 되었습니다',day:'☀️ 아침이 밝았습니다',vote:'🗳️ 투표 시간',end:'게임 종료'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const sock=io();let S=null,left=0,maxT=1,wasStarted=false,lastKey=null;
+const pid=ls.get('pid')||(()=>{const v=Math.random().toString(36).slice(2)+Date.now().toString(36);ls.set('pid',v);return v})();
+$('#nm').value=ls.get('name')||'';
+const nm=()=>{const v=$('#nm').value.trim();ls.set('name',v);return v};
+const create=()=>sock.emit('create',{name:nm(),pid});
+const join=()=>sock.emit('join',{code:$('#cd').value.trim(),name:nm(),pid});
+function leave(){sock.emit('leave');ls.del('code');S=null;wasStarted=false;lastKey=null;render()}
+sock.on('connect',()=>{const c=ls.get('code');if(c)sock.emit('join',{code:c,name:ls.get('name'),pid})});
+sock.on('err',m=>{$('#err').textContent=m});
+sock.on('gone',()=>{ls.del('code');S=null;render()});
+sock.on('reset',()=>{$('#log').innerHTML='';wasStarted=false;lastKey=null});
+sock.on('room',d=>{
+ const starting=d.started&&!wasStarted;
+ S=d;ls.set('code',d.code);left=d.t||0;$('#err').textContent='';
+ if(starting)$('#log').innerHTML='';
+ const key=d.started?d.ph+d.day:null;
+ if(key&&key!==lastKey){maxT=Math.max(left,1);
+  if(starting&&d.day<=1&&d.ph=='night')reveal(d.me.role);
+  else if(lastKey!==null||!starting)banner(d.ph)}
+ lastKey=key;wasStarted=d.started;render()});
+sock.on('log',m=>{const l=$('#log'),d=document.createElement('div');d.className='m '+m.k;
+ d.innerHTML=(m.k=='mafia'?'🔪 ':'')+(m.n?`<b>${E(m.n)}</b>: `:'')+E(m.t);l.appendChild(d);l.scrollTop=l.scrollHeight});
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function bar(){const i=$('#bar i');if(i)i.style.width=(S&&S.ph&&S.ph!='end'?Math.max(0,left)/maxT*100:0)+'%'}
+setInterval(()=>{if(S&&S.started&&S.ph&&S.ph!='end'){left=Math.max(left-1,0);$('#t').textContent=fmt(left);bar()}},1000);
+function send(){const t=$('#ci').value.trim();if(t){sock.emit('chat',t);$('#ci').value=''}}
+const emo=e=>sock.emit('emo',e);
+const pick=i=>sock.emit('act',i);
+
+/* 연출 */
+function banner(ph){const b=$('#pb');if(!BAN[ph])return;b.firstElementChild.textContent=BAN[ph];b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
+function reveal(role){
+ const r=R[role];if(!r)return;
+ const o=document.createElement('div');o.id='ov';
+ o.innerHTML=`<div><div id="rcard" class="${role=='mafia'?'mf':''}"><div class="fl"><div class="f back">M</div><div class="f front"><div class="ic">${r[1]}</div><h2>${r[0]}</h2><p>${r[2]}</p></div></div></div><div id="ovh">카드를 눌러 확인하세요</div></div>`;
+ o.onclick=()=>{o.remove();banner('night')};document.body.appendChild(o)}
+
+function render(){
+ $('#home').classList.toggle('hide',!!S);$('#wait').classList.toggle('hide',!S||S.started);$('#game').classList.toggle('hide',!S||!S.started);
+ if(!S){document.body.removeAttribute('data-ph');return}
+ if(!S.started){
+  document.body.removeAttribute('data-ph');
+  $('#rc').textContent=S.code;
+  $('#wl').innerHTML=S.players.map(p=>`<div class="chip"><span class="av">${AV[p.i]}</span><span>${E(p.name)}</span>${p.h?'<span>👑</span>':''}</div>`).join('');
+  $('#hc').classList.toggle('hide',!S.host);$('#go').disabled=S.players.length<4;
+  $('#wm').textContent=S.host?(S.players.length<4?'최소 4명이 모여야 시작할 수 있습니다. (현재 '+S.players.length+'명)':'준비되면 게임을 시작하세요.'):'방장이 게임을 시작할 때까지 기다려 주세요.';
+  return}
+ const ph=S.ph,m=S.me,r=m.role,self=S.players[m.i],alive=self.alive;
+ document.body.dataset.ph=ph;
+ $('#ph').textContent={night:'🌙 밤',day:'☀️ 낮 토론',vote:'🗳️ 투표',end:'게임 종료'}[ph]+` · ${S.day}일차`;
+ $('#t').textContent=ph=='end'?'':fmt(left);bar();
+ const act=ph=='night'&&alive&&ACT.includes(r)&&!(r=='vigilante'&&m.used);
+ $('#pl').innerHTML=S.players.map(p=>{
+  const can=alive&&p.alive&&((ph=='vote'&&p.i!=m.i)||(act&&(p.i!=m.i||r=='doctor')&&!(r=='mafia'&&p.role=='mafia'))),
+   n=ph=='vote'?p.n:(S.mp[p.i]||0);
+  return `<button class="c ${p.alive?'':'dead'} ${p.i==m.i?'me':''} ${m.sel===p.i?'sel':''}" ${can?'':'disabled'} onclick="pick(${p.i})"><span class="av">${p.alive?AV[p.i]:'💀'}</span><b>${E(p.name)}</b><small>${p.conn?'':'(접속 끊김) '}${p.role?R[p.role][1]+' '+R[p.role][0]:'생존'}</small>${n?`<em>${ph=='vote'?n+'표':'🔪'+n}</em>`:''}</button>`}).join('');
+ let h=`<span class="role">${R[r][1]} 내 직업: ${R[r][0]}</span><br><span class="mu">${R[r][2]}</span><br>`;
+ if(ph=='end')h+=S.host?'<div class="row"><button class="btn p" onclick="sock.emit(\'again\')">대기실로 돌아가기</button></div>':'방장이 대기실로 돌아갈 때까지 기다려 주세요.';
+ else if(!alive)h+='사망했습니다. 관전 중입니다.';
+ else if(ph=='night')h+=act?HINT[r]:(r=='vigilante'&&m.used?'이미 총을 사용했습니다.':'밤입니다. 아침을 기다리세요.');
+ else if(ph=='day')h+=m.sil?'침묵 상태입니다. 이모티콘만 사용할 수 있습니다.':'자유롭게 토론하세요.';
+ else h+='카드를 눌러 투표하세요. 마지막으로 선택한 대상이 반영됩니다.';
+ $('#info').innerHTML=h;
+ const chat=alive&&ph=='day'&&!m.sil,em=alive&&(ph=='day'||ph=='vote'||(ph=='night'&&r=='mafia'));
+ $('#ci').disabled=!chat;$('#sb').disabled=!chat;$('#cb').classList.toggle('hide',!em);
+ $('#emo').innerHTML=(ph=='night'?ME:EM).map(e=>`<button onclick="emo('${e}')">${e}</button>`).join('');
+ $('#sk').classList.toggle('hide',!S.host||ph=='end')}
+</script></body></html>
